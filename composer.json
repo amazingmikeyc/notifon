@@ -1,0 +1,32 @@
+{
+    "name": "amazingmikeyclol/notifon",
+    "description": "A nice library for notifications in PHP apps",
+    "type": "library",
+    "require": {
+        "guzzlehttp/guzzle": "^6.3 || ^7.0.1",
+        "league/oauth2-client":  "~2.3",
+        "php": "^8.4",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "13.2.x-dev"
+    },
+    "autoload": {
+        "psr-4": {
+            "Mikecongreve\\Notifon\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Mikecongreve\\Notifon\\Tests\\": "tests/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Mike Congreve",
+            "email": "mike.congreve@gmail.com"
+        }
+    ],
+    "minimum-stability": "dev"
+}
