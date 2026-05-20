@@ -112,6 +112,83 @@ Email::class => ['to' => 'hello@example.com', 'subject' => 'Hello!']
 
 The `From:` header is populated automatically from the `Sender` if one is configured.
 
+## Laravel
+
+### Installation
+
+The service provider and `Notifon` facade are registered automatically via package auto-discovery.
+
+Publish the config file:
+
+```bash
+php artisan vendor:publish --tag=notifon-config
+```
+
+This creates `config/notifon.php` where you define your notification types. Use `env()` for secrets:
+
+```php
+// config/notifon.php
+return [
+    'notifications' => [
+
+        'New User' => [
+            'sender' => [
+                'full_name' => 'Welcome Bot',
+                'email'     => 'welcome@example.com',
+                'image'     => '',
+            ],
+            \Mikecongreve\Notifon\Email::class => [
+                'to'      => env('NOTIFON_ADMIN_EMAIL'),
+                'subject' => 'New user signed up',
+            ],
+        ],
+
+        'Urgent Error' => [
+            \Mikecongreve\Notifon\Discord::class => [
+                'webhook_url' => env('DISCORD_WEBHOOK_URL'),
+            ],
+            \Mikecongreve\Notifon\Email::class => [
+                'to'      => env('NOTIFON_ONCALL_EMAIL'),
+                'subject' => 'Urgent Error',
+            ],
+        ],
+
+    ],
+];
+```
+
+### Usage
+
+Use the facade anywhere in your application:
+
+```php
+use Mikecongreve\Notifon\Laravel\Facades\Notifon;
+
+Notifon::trigger('New User', 'Mike just signed up');
+Notifon::trigger('Urgent Error', 'Database connection failed');
+```
+
+Or inject `Notifon` directly:
+
+```php
+use Mikecongreve\Notifon\Notifon;
+
+class UserController extends Controller
+{
+    public function __construct(private Notifon $notifon) {}
+
+    public function store(Request $request): RedirectResponse
+    {
+        // ...create user...
+        $this->notifon->trigger('New User', $user->email);
+
+        return redirect()->route('dashboard');
+    }
+}
+```
+
+---
+
 ## Adding a custom channel
 
 Extend `Notification` and implement `send()`. Implement `ConfigurableInterface` if your channel needs settings, and `UsesHttpClientInterface` if it makes HTTP requests (a Guzzle `Client` will be injected automatically).

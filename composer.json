@@ -12,14 +12,28 @@
     "require-dev": {
         "phpunit/phpunit": "13.2.x-dev"
     },
+    "suggest": {
+        "illuminate/support": "Required for Laravel integration (^10.0|^11.0|^12.0)"
+    },
     "autoload": {
         "psr-4": {
-            "Mikecongreve\\Notifon\\": "src/"
+            "Mikecongreve\\Notifon\\": "src/",
+            "Mikecongreve\\Notifon\\Laravel\\": "src/Laravel/"
         }
     },
     "autoload-dev": {
         "psr-4": {
             "Mikecongreve\\Notifon\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Mikecongreve\\Notifon\\Laravel\\NotifonServiceProvider"
+            ],
+            "aliases": {
+                "Notifon": "Mikecongreve\\Notifon\\Laravel\\Facades\\Notifon"
+            }
         }
     },
     "authors": [
