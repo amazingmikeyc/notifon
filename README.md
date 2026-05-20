@@ -19,12 +19,17 @@ composer require amazingmikeyc/notifon
 use Mikecongreve\Notifon\Notifon;
 use Mikecongreve\Notifon\Discord;
 use Mikecongreve\Notifon\Email;
+use Mikecongreve\Notifon\Sender;
 
 $notifon = new Notifon([
-    'New User'     => Email::class,
+    'New User' => [
+        'sender'     => new Sender('Welcome Bot', 'welcome@example.com', ''),
+        Email::class => ['to' => 'admin@example.com', 'subject' => 'New user signed up'],
+    ],
     'Urgent Error' => [
+        'sender'       => new Sender('Error Bot', 'errors@example.com', ''),
         Discord::class => ['webhook_url' => 'https://discord.com/api/webhooks/...'],
-        Email::class   => ['from' => 'errors@example.com'],
+        Email::class   => ['to' => 'oncall@example.com', 'subject' => 'Urgent Error'],
     ],
 ]);
 
@@ -47,14 +52,20 @@ $notifon = new Notifon([
     // Multiple channels, with per-channel settings
     'critical' => [
         Discord::class => ['webhook_url' => 'https://discord.com/api/webhooks/...'],
-        Email::class   => ['from' => 'alerts@example.com'],
+        Email::class   => ['to' => 'alerts@example.com', 'subject' => 'Critical alert'],
+    ],
+
+    // With a named sender
+    'announcement' => [
+        'sender'       => new Sender('InfoBot', 'info@bot.com', 'https://example.com/bot.png'),
+        Discord::class => ['webhook_url' => 'https://discord.com/api/webhooks/...'],
     ],
 ]);
 ```
 
 ## Sender
 
-Attach a sender to any notification using the fluent `from()` method. `from()` returns a new instance and does not mutate the original.
+A `Sender` attaches a name, email, and avatar image to a notification. Set one per notification type in the config, or attach one directly using the fluent `from()` method:
 
 ```php
 use Mikecongreve\Notifon\Sender;
@@ -70,11 +81,17 @@ $notification = (new Discord())->from($sender);
 $notification->send('Deployed v2.0');
 ```
 
+`from()` returns a new instance and does not mutate the original.
+
 ## Built-in channels
 
 ### Discord
 
-Sends messages via a Discord webhook. Requires `webhook_url` in settings.
+Sends messages via a Discord webhook.
+
+| Setting | Required | Description |
+|---|---|---|
+| `webhook_url` | Yes | Discord webhook URL |
 
 ```php
 Discord::class => ['webhook_url' => 'https://discord.com/api/webhooks/...']
@@ -82,15 +99,22 @@ Discord::class => ['webhook_url' => 'https://discord.com/api/webhooks/...']
 
 ### Email
 
-Sends email notifications. Requires `from` in settings.
+Sends email via PHP's `mail()`.
+
+| Setting | Required | Description |
+|---|---|---|
+| `to` | Yes | Recipient address |
+| `subject` | No | Email subject line |
 
 ```php
-Email::class => ['from' => 'hello@example.com']
+Email::class => ['to' => 'hello@example.com', 'subject' => 'Hello!']
 ```
+
+The `From:` header is populated automatically from the `Sender` if one is configured.
 
 ## Adding a custom channel
 
-Extend `Notification` and implement `send()`. Implement `ConfigurableInterface` if your channel needs settings.
+Extend `Notification` and implement `send()`. Implement `ConfigurableInterface` if your channel needs settings, and `UsesHttpClientInterface` if it makes HTTP requests (a Guzzle `Client` will be injected automatically).
 
 ```php
 use Mikecongreve\Notifon\Notification;
@@ -119,8 +143,6 @@ $notifon = new Notifon([
     'alert' => [Slack::class => ['webhook_url' => 'https://hooks.slack.com/...']],
 ]);
 ```
-
-If your channel makes HTTP requests, implement `UsesHttpClientInterface` and a Guzzle `Client` will be injected automatically by `NotificationFactory`.
 
 ## Running tests
 
