@@ -11,6 +11,6 @@ class Notifon extends Facade
 {
     protected static function getFacadeAccessor(): string
     {
-        return \Mikecongreve\Notifon\Notifon::class;
+        return 'notifon';
     }
 }

@@ -4,7 +4,6 @@ namespace Mikecongreve\Notifon;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Promise\Utils;
 use Mikecongreve\Notifon\Discord\ExecuteWebhookPayload;
 
 class Discord extends Notification implements UsesHttpClientInterface, UsesWebhookInterface, ConfigurableInterface
@@ -33,11 +32,11 @@ class Discord extends Notification implements UsesHttpClientInterface, UsesWebho
             'headers' => ['Accept' => 'application/json'],
         ];
 
-        $this->getHttpClient()
-            ->postAsync($this->getWebhookUrl(), $postOptions)
-            ->otherwise(function (GuzzleException $e): void {
-                error_log('Notifon Discord error: ' . $e->getMessage());
-            });
+        try {
+            $this->getHttpClient()->post($this->getWebhookUrl(), $postOptions);
+        } catch (GuzzleException $e) {
+            error_log('Notifon Discord error: ' . $e->getMessage());
+        }
     }
 
     public function setHttpClient(Client $client): static

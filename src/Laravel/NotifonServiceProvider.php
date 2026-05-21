@@ -5,6 +5,7 @@ namespace Mikecongreve\Notifon\Laravel;
 use Illuminate\Support\ServiceProvider;
 use Mikecongreve\Notifon\Notifon;
 use Mikecongreve\Notifon\Sender;
+use Mikecongreve\Notifon\Laravel\QueuedNotifon;
 
 class NotifonServiceProvider extends ServiceProvider
 {
@@ -18,7 +19,12 @@ class NotifonServiceProvider extends ServiceProvider
             return new Notifon($this->resolveConfig($notifications));
         });
 
-        $this->app->alias(Notifon::class, 'notifon');
+        if (config('notifon.queue', false)) {
+            $this->app->singleton(QueuedNotifon::class);
+            $this->app->alias(QueuedNotifon::class, 'notifon');
+        } else {
+            $this->app->alias(Notifon::class, 'notifon');
+        }
     }
 
     public function boot(): void
