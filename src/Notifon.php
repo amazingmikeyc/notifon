@@ -17,7 +17,7 @@ class Notifon
         $classes = $this->resolveClassesWithSettings($config);
 
         foreach ($classes as $class => $settings) {
-            $notification = NotificationFactory::create($class, $settings);
+            $notification = NotificationFactory::create($class, $type, $settings);
 
             if ($sender instanceof Sender) {
                 $notification = $notification->from($sender);

@@ -1,5 +1,5 @@
 {
-    "name": "amazingmikeyclol/notifon",
+    "name": "amazingmikeyc/notifon",
     "description": "A nice library for notifications in PHP apps",
     "type": "library",
     "require": {

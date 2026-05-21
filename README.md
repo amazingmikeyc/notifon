@@ -87,7 +87,15 @@ $notification->send('Deployed v2.0');
 
 ### Discord
 
-Sends messages via a Discord webhook.
+Sends messages via a Discord webhook. Messages are formatted with the notification type name and a timestamp:
+
+```
+**Urgent Error**
+> Database connection failed
+@ _2026-05-20 14:32:00_
+```
+
+The username shown in Discord is taken from the `Sender` if one is configured.
 
 | Setting | Required | Description |
 |---|---|---|
@@ -191,7 +199,9 @@ class UserController extends Controller
 
 ## Adding a custom channel
 
-Extend `Notification` and implement `send()`. Implement `ConfigurableInterface` if your channel needs settings, and `UsesHttpClientInterface` if it makes HTTP requests (a Guzzle `Client` will be injected automatically).
+Extend `Notification` and implement `send()`. Inside `send()`, `$this->notification_type` holds the trigger name (e.g. `'Urgent Error'`) and `$this->sender` holds the configured `Sender` if one was set.
+
+Implement `ConfigurableInterface` if your channel needs settings, and `UsesHttpClientInterface` if it makes HTTP requests (a Guzzle `Client` will be injected automatically).
 
 ```php
 use Mikecongreve\Notifon\Notification;
@@ -208,6 +218,8 @@ class Slack extends Notification implements ConfigurableInterface
 
     public function send(string $message): void
     {
+        // $this->notification_type — e.g. 'Urgent Error'
+        // $this->sender?->fullName  — e.g. 'Error Bot'
         // POST to $this->webhookUrl
     }
 }

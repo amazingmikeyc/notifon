@@ -3,7 +3,8 @@
 namespace Mikecongreve\Notifon;
 
 use GuzzleHttp\Client;
-use GuzzleHttp\Psr7\Response;
+use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Promise\Utils;
 use Mikecongreve\Notifon\Discord\ExecuteWebhookPayload;
 
 class Discord extends Notification implements UsesHttpClientInterface, UsesWebhookInterface, ConfigurableInterface
@@ -14,13 +15,29 @@ class Discord extends Notification implements UsesHttpClientInterface, UsesWebho
 
     public function send(string $message): void
     {
-        $payLoad = new ExecuteWebhookPayload(
-            content: $message,
-            username: $this->sender?->fullName,
+        $type      = $this->notification_type;
+        $timestamp = date('Y-m-d H:i:s');
+        $content   = <<<EOT
+            **{$type}**
+            > {$message}
+            @ _{$timestamp}_
+            EOT;
 
+        $payLoad = new ExecuteWebhookPayload(
+            content: $content,
+            username: $this->sender?->fullName,
         );
 
-        $this->getHttpClient()->postAsync($this->getWebhookUrl(), $payLoad->toArray());
+        $postOptions = [
+            'json'    => $payLoad->toArray(),
+            'headers' => ['Accept' => 'application/json'],
+        ];
+
+        $this->getHttpClient()
+            ->postAsync($this->getWebhookUrl(), $postOptions)
+            ->otherwise(function (GuzzleException $e): void {
+                error_log('Notifon Discord error: ' . $e->getMessage());
+            });
     }
 
     public function setHttpClient(Client $client): static
