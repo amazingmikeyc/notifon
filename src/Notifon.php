@@ -2,21 +2,15 @@
 
 namespace Mikecongreve\Notifon;
 
-class Notifon
+class Notifon implements ChannelResolverInterface
 {
     public function __construct(private array $config) {}
 
     public function trigger(string $type, string $message): void
     {
-        if (!array_key_exists($type, $this->config)) {
-            throw new \InvalidArgumentException("No notification configured for type '{$type}'.");
-        }
+        ['sender' => $sender, 'channels' => $channels] = $this->channelsForType($type);
 
-        $config  = $this->config[$type];
-        $sender  = is_array($config) ? ($config['sender'] ?? null) : null;
-        $classes = $this->resolveClassesWithSettings($config);
-
-        foreach ($classes as $class => $settings) {
+        foreach ($channels as $class => $settings) {
             $notification = NotificationFactory::create($class, $type, $settings);
 
             if ($sender instanceof Sender) {
@@ -25,6 +19,21 @@ class Notifon
 
             $notification->send($message);
         }
+    }
+
+    /** @return array{sender: ?Sender, channels: array<class-string<Notification>, array>} */
+    public function channelsForType(string $type): array
+    {
+        if (!array_key_exists($type, $this->config)) {
+            throw new \InvalidArgumentException("No notification configured for type '{$type}'.");
+        }
+
+        $config = $this->config[$type];
+
+        return [
+            'sender'   => is_array($config) ? ($config['sender'] ?? null) : null,
+            'channels' => $this->resolveClassesWithSettings($config),
+        ];
     }
 
     /** @return array<class-string<Notification>, array> */

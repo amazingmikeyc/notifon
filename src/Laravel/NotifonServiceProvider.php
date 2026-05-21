@@ -13,6 +13,8 @@ class NotifonServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__ . '/../../config/notifon.php', 'notifon');
 
+        $this->app->singleton(\Mikecongreve\Notifon\ChannelResolverInterface::class, Notifon::class);
+
         $this->app->singleton(Notifon::class, function () {
             $notifications = config('notifon.notifications', []);
 
@@ -20,7 +22,7 @@ class NotifonServiceProvider extends ServiceProvider
         });
 
         if (config('notifon.queue', false)) {
-            $this->app->singleton(QueuedNotifon::class);
+            $this->app->singleton(QueuedNotifon::class, fn () => new QueuedNotifon($this->app->make(\Mikecongreve\Notifon\ChannelResolverInterface::class)));
             $this->app->alias(QueuedNotifon::class, 'notifon');
         } else {
             $this->app->alias(Notifon::class, 'notifon');
