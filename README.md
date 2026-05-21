@@ -195,6 +195,26 @@ class UserController extends Controller
 }
 ```
 
+### Queuing
+
+By default notifications are sent synchronously. To dispatch them as background jobs instead, set in your `.env`:
+
+```
+NOTIFON_QUEUE=true
+```
+
+Or in `config/notifon.php`:
+
+```php
+'queue' => true,
+```
+
+When enabled, `trigger()` dispatches a `SendNotification` job to your default queue. The call site is identical — no code changes needed. Requires a queue worker to be running:
+
+```bash
+php artisan queue:listen
+```
+
 ---
 
 ## Adding a custom channel
